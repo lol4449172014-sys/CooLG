@@ -1,0 +1,2745 @@
+
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Скачать CooLG — Интерактивный музей и гид по LG</title>
+    <style>
+        :root {
+            --bg-color: #090d16;
+            --card-bg: rgba(30, 41, 59, 0.74);
+            --primary: #A50034;
+            --primary-hover: #C8003F;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #f43f5e;
+            --border: rgba(255, 255, 255, 0.09);
+            --orb-1: #A50034;
+            --orb-2: #be123c;
+            --orb-3: #1d4ed8;
+        }
+
+        /* Ретро-тема GoldStar 1958 (активируется пасхалкой) */
+        body.goldstar-mode {
+            --bg-color: #0b110d;
+            --card-bg: rgba(22, 34, 26, 0.85);
+            --primary: #d97706;
+            --primary-hover: #f59e0b;
+            --text-main: #fef3c7;
+            --text-muted: #a7f3d0;
+            --accent: #fbbf24;
+            --border: rgba(251, 191, 36, 0.25);
+            --orb-1: #b45309;
+            --orb-2: #065f46;
+            --orb-3: #d97706;
+        }
+
+        /* Режим инженерного меню LG (активируется кодом 3845#*#) */
+        body.hidden-menu-mode .container {
+            border-color: #22c55e;
+            box-shadow: 0 0 40px rgba(34, 197, 94, 0.35);
+        }
+
+        /* Мрачный режим при вводе 2945 */
+        body.cursed-mode {
+            --bg-color: #030102;
+            --card-bg: rgba(15, 2, 5, 0.92);
+            --primary: #7f1d1d;
+            --primary-hover: #991b1b;
+            --text-main: #fecaca;
+            --text-muted: #f87171;
+            --accent: #ef4444;
+            --border: rgba(239, 68, 68, 0.45);
+            --orb-1: #450a0a;
+            --orb-2: #7f1d1d;
+            --orb-3: #1f0407;
+            animation: screenFlicker 3.5s infinite;
+        }
+
+        body.cursed-mode .container {
+            box-shadow: 0 0 55px rgba(220, 38, 38, 0.45), inset 0 0 25px rgba(127, 29, 29, 0.4);
+            animation: subtleGlitch 4s infinite;
+        }
+
+        body.cursed-mode::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, transparent 35%, rgba(0, 0, 0, 0.88) 100%);
+            pointer-events: none;
+            z-index: 45;
+        }
+
+        @keyframes screenFlicker {
+            0%, 94%, 96%, 98%, 100% { filter: brightness(1) contrast(1); }
+            95% { filter: brightness(0.45) contrast(1.6); }
+            97% { filter: brightness(1.35) contrast(1.8); }
+            99% { filter: brightness(0.6) contrast(1.5); }
+        }
+
+        @keyframes subtleGlitch {
+            0%, 92%, 96%, 100% { transform: translate(0, 0) skewX(0deg); }
+            93% { transform: translate(-3px, 1px) skewX(-1.5deg); }
+            94% { transform: translate(3px, -1px) skewX(1.5deg); }
+            95% { transform: translate(-2px, 0) skewX(0deg); }
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        /* Кастомный курсор для устройств с мышью */
+        @media (pointer: fine) {
+            body.custom-cursor-active,
+            body.custom-cursor-active * {
+                cursor: none !important;
+            }
+        }
+
+        .custom-cursor-dot {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 8px;
+            height: 8px;
+            background: #ffffff;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 10px var(--accent), 0 0 18px var(--primary);
+            transition: width 0.18s ease, height 0.18s ease, background 0.25s ease, opacity 0.25s ease;
+            opacity: 0;
+        }
+
+        .custom-cursor-ring {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 34px;
+            height: 34px;
+            border: 2px solid var(--accent);
+            background: rgba(244, 63, 94, 0.08);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9998;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 16px rgba(244, 63, 94, 0.35), inset 0 0 10px rgba(244, 63, 94, 0.15);
+            transition: width 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+                        height 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+                        border-color 0.25s ease,
+                        background 0.25s ease,
+                        border-radius 0.25s ease,
+                        opacity 0.25s ease;
+            opacity: 0;
+        }
+
+        .custom-cursor-dot.visible,
+        .custom-cursor-ring.visible {
+            opacity: 1;
+        }
+
+        /* Состояние наведения на кнопки и карточки */
+        .custom-cursor-ring.hovering {
+            width: 48px;
+            height: 48px;
+            border-color: #ffffff;
+            background: rgba(244, 63, 94, 0.18);
+            box-shadow: 0 0 24px rgba(244, 63, 94, 0.6);
+        }
+
+        .custom-cursor-dot.hovering {
+            width: 5px;
+            height: 5px;
+            background: var(--accent);
+        }
+
+        /* Состояние клика */
+        .custom-cursor-ring.clicking {
+            width: 24px;
+            height: 24px;
+            background: rgba(255, 255, 255, 0.35);
+            border-color: #ffffff;
+        }
+
+        .custom-cursor-dot.clicking {
+            width: 11px;
+            height: 11px;
+        }
+
+        /* Адаптация кастомного курсора под ретро-режим GoldStar */
+        body.goldstar-mode .custom-cursor-ring {
+            border-radius: 8px;
+            border-color: #fbbf24;
+            background: rgba(251, 191, 36, 0.1);
+            box-shadow: 0 0 18px rgba(251, 191, 36, 0.45);
+        }
+
+        /* Адаптация кастомного курсора под страшный режим 2945 */
+        body.cursed-mode .custom-cursor-ring {
+            border-style: dashed;
+            border-color: #ef4444;
+            background: rgba(220, 38, 38, 0.15);
+            box-shadow: 0 0 24px rgba(239, 68, 68, 0.7);
+            animation: cursedCursorSpin 3s linear infinite;
+        }
+
+        @keyframes cursedCursorSpin {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        @media (pointer: coarse) {
+            .custom-cursor-dot,
+            .custom-cursor-ring {
+                display: none !important;
+            }
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 24px 16px;
+            overflow-x: hidden;
+            position: relative;
+            transition: background-color 0.6s ease, color 0.4s ease;
+        }
+
+        /* Живой анимированный фон с плавающими сферами */
+        .bg-orbs {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(85px);
+            opacity: 0.45;
+            animation: floatOrb 14s infinite alternate ease-in-out;
+            transition: background 0.6s ease;
+        }
+
+        .orb-1 {
+            width: 380px;
+            height: 380px;
+            background: var(--orb-1);
+            top: -10%;
+            right: -5%;
+            animation-duration: 16s;
+        }
+
+        .orb-2 {
+            width: 320px;
+            height: 320px;
+            background: var(--orb-2);
+            bottom: -10%;
+            left: -8%;
+            animation-duration: 19s;
+            animation-delay: -4s;
+        }
+
+        .orb-3 {
+            width: 240px;
+            height: 240px;
+            background: var(--orb-3);
+            top: 45%;
+            left: 55%;
+            opacity: 0.25;
+            animation-duration: 22s;
+            animation-delay: -7s;
+        }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-35px, 25px) scale(1.12); }
+            100% { transform: translate(25px, -30px) scale(0.95); }
+        }
+
+        /* Сетка на фоне */
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 36px 36px;
+            mask-image: radial-gradient(circle at center, black 40%, transparent 85%);
+            -webkit-mask-image: radial-gradient(circle at center, black 40%, transparent 85%);
+            pointer-events: none;
+        }
+
+        /* ЭЛТ-полосы в режиме GoldStar */
+        body.goldstar-mode::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.14) 0px,
+                rgba(0, 0, 0, 0.14) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* Основной контейнер с 3D-наклоном и появлением */
+        .container {
+            position: relative;
+            z-index: 1;
+            background-color: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            max-width: 600px;
+            width: 100%;
+            border-radius: 26px;
+            padding: 36px 28px;
+            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.75),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            border: 1px solid var(--border);
+            text-align: center;
+            animation: containerEntrance 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            transform-style: preserve-3d;
+            transition: transform 0.15s ease-out, background-color 0.5s ease, border-color 0.5s ease;
+        }
+
+        @keyframes containerEntrance {
+            0% {
+                opacity: 0;
+                transform: translateY(35px) scale(0.96);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Поэтапное появление элементов */
+        .stagger {
+            opacity: 0;
+            transform: translateY(18px);
+            animation: fadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .delay-1 { animation-delay: 0.08s; }
+        .delay-2 { animation-delay: 0.16s; }
+        .delay-3 { animation-delay: 0.24s; }
+        .delay-4 { animation-delay: 0.32s; }
+        .delay-5 { animation-delay: 0.4s; }
+        .delay-6 { animation-delay: 0.48s; }
+
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Верхняя панель со счётчиком найденных пасхалок */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .easter-counter {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--text-muted);
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid var(--border);
+            padding: 5px 12px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            user-select: none;
+        }
+
+        .easter-counter:hover {
+            border-color: var(--accent);
+            color: var(--text-main);
+        }
+
+        .sound-toggle {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--text-muted);
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid var(--border);
+            padding: 5px 12px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            user-select: none;
+        }
+
+        .sound-toggle.active {
+            color: var(--accent);
+            border-color: rgba(244, 63, 94, 0.45);
+        }
+
+        /* Иконка приложения с пульсацией, левитацией и секретным вращением */
+        .app-icon-wrapper {
+            position: relative;
+            width: 94px;
+            height: 94px;
+            margin: 0 auto 18px;
+            animation: iconLevitate 4s ease-in-out infinite;
+            cursor: pointer;
+        }
+
+        .app-icon-ring {
+            position: absolute;
+            inset: -6px;
+            border-radius: 28px;
+            border: 2px solid rgba(244, 63, 94, 0.45);
+            animation: pulseRing 2.8s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+        }
+
+        .app-icon {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 800;
+            color: white;
+            box-shadow: 0 12px 28px rgba(165, 0, 52, 0.55);
+            user-select: none;
+            letter-spacing: -1px;
+            overflow: hidden;
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.5s ease;
+        }
+
+        .app-icon.spin-easter {
+            transform: rotate(360deg) scale(1.1);
+        }
+
+        .app-icon::after {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -75%;
+            width: 50%;
+            height: 200%;
+            background: linear-gradient(
+                to right,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.35) 50%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            transform: rotate(25deg);
+            animation: iconShine 5s infinite;
+        }
+
+        @keyframes iconLevitate {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        @keyframes pulseRing {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            70% { transform: scale(1.18); opacity: 0; }
+            100% { transform: scale(1.18); opacity: 0; }
+        }
+
+        @keyframes iconShine {
+            0%, 65% { left: -75%; }
+            100% { left: 135%; }
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(244, 63, 94, 0.16);
+            border: 1px solid rgba(244, 63, 94, 0.3);
+            color: var(--accent);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 5px 14px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+            letter-spacing: 0.8px;
+            cursor: pointer;
+            transition: transform 0.2s ease, background 0.3s ease;
+            user-select: none;
+        }
+
+        .badge:hover {
+            transform: scale(1.04);
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            background: linear-gradient(90deg, #ffffff, #fda4af, #ffffff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: textShimmer 5s linear infinite;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        @keyframes textShimmer {
+            to { background-position: 200% center; }
+        }
+
+        .description {
+            color: var(--text-muted);
+            font-size: 15px;
+            line-height: 1.55;
+            margin-bottom: 24px;
+        }
+
+        /* Кнопка скачивания с переливом и бликом от курсора */
+        .download-btn {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            color: white;
+            text-decoration: none;
+            font-size: 17px;
+            font-weight: 700;
+            padding: 17px 24px;
+            border-radius: 15px;
+            overflow: hidden;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, filter 0.2s ease;
+            box-shadow: 0 6px 20px rgba(165, 0, 52, 0.5);
+        }
+
+        .download-btn::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255, 255, 255, 0.28),
+                transparent
+            );
+            transition: left 0.6s ease;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-3px) scale(1.015);
+            box-shadow: 0 12px 28px rgba(200, 0, 63, 0.65);
+        }
+
+        .download-btn:hover::before {
+            left: 100%;
+        }
+
+        .download-btn:hover svg {
+            animation: arrowBounce 0.6s ease infinite alternate;
+        }
+
+        .download-btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        /* Радиальный световой блик, расходящийся точно от точки клика курсора */
+        .cursor-glint {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(
+                circle,
+                rgba(255, 255, 255, 0.92) 0%,
+                rgba(255, 228, 230, 0.55) 28%,
+                rgba(244, 63, 94, 0.2) 55%,
+                rgba(255, 255, 255, 0) 75%
+            );
+            transform: translate(-50%, -50%) scale(0);
+            pointer-events: none;
+            animation: cursorGlintExpand 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            z-index: 3;
+            mix-blend-mode: screen;
+        }
+
+        .cursor-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.75);
+            box-shadow: 0 0 14px rgba(255, 255, 255, 0.6);
+            transform: translate(-50%, -50%) scale(0);
+            pointer-events: none;
+            animation: cursorRingExpand 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            z-index: 4;
+        }
+
+        @keyframes cursorGlintExpand {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+            60% { opacity: 0.85; }
+            100% { transform: translate(-50%, -50%) scale(2.4); opacity: 0; }
+        }
+
+        @keyframes cursorRingExpand {
+            0% { transform: translate(-50%, -50%) scale(0.1); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1.6); opacity: 0; }
+        }
+
+        .btn-flash {
+            animation: buttonFlashGlow 0.45s ease-out;
+        }
+
+        @keyframes buttonFlashGlow {
+            0% {
+                filter: brightness(1.35);
+                box-shadow: 0 0 28px rgba(255, 255, 255, 0.5), 0 0 42px rgba(244, 63, 94, 0.8);
+            }
+            100% {
+                filter: brightness(1);
+                box-shadow: 0 6px 20px rgba(165, 0, 52, 0.5);
+            }
+        }
+
+        @keyframes arrowBounce {
+            from { transform: translateY(-2px); }
+            to { transform: translateY(3px); }
+        }
+
+        .download-status {
+            margin-top: 10px;
+            font-size: 12.5px;
+            color: #fda4af;
+            height: 18px;
+            opacity: 0;
+            transform: translateY(-4px);
+            transition: all 0.3s ease;
+        }
+
+        .download-status.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .meta-info {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 16px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border);
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .meta-item {
+            transition: transform 0.2s ease;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .meta-item:hover {
+            transform: translateY(-2px);
+        }
+
+        .meta-item span {
+            display: block;
+            color: var(--text-main);
+            font-weight: 700;
+            font-size: 15px;
+            margin-bottom: 2px;
+        }
+
+        /* Интерактивный мини-музей (переключатель моделей) */
+        .showcase-box {
+            margin-top: 24px;
+            background: rgba(15, 23, 42, 0.58);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            text-align: left;
+        }
+
+        .showcase-tabs {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .tab-btn {
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+            border-color: rgba(244, 63, 94, 0.45);
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+        }
+
+        .showcase-display {
+            min-height: 76px;
+            animation: fadeModel 0.3s ease;
+        }
+
+        @keyframes fadeModel {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .model-name {
+            font-size: 15.5px;
+            font-weight: 800;
+            color: var(--accent);
+            margin-bottom: 4px;
+        }
+
+        .model-info {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .section-title {
+            margin-top: 24px;
+            margin-bottom: 12px;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--text-muted);
+        }
+
+        /* Интерактивные карточки */
+        .cards-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            text-align: left;
+        }
+
+        .interactive-card {
+            background: rgba(15, 23, 42, 0.62);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 15px 18px;
+            cursor: pointer;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        border-color 0.25s ease,
+                        background-color 0.25s ease,
+                        box-shadow 0.25s ease;
+            user-select: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .interactive-card::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--primary);
+            transform: scaleY(0);
+            transition: transform 0.25s ease;
+        }
+
+        .interactive-card:hover {
+            border-color: rgba(244, 63, 94, 0.45);
+            background: rgba(15, 23, 42, 0.88);
+            transform: translateX(4px);
+        }
+
+        .interactive-card.active {
+            border-color: rgba(244, 63, 94, 0.6);
+            background: rgba(165, 0, 52, 0.16);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .interactive-card.active::before {
+            transform: scaleY(1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chevron {
+            width: 16px;
+            height: 16px;
+            color: var(--text-muted);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.25s ease;
+            flex-shrink: 0;
+        }
+
+        .interactive-card.active .chevron {
+            transform: rotate(90deg);
+            color: var(--accent);
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .card-tag {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--accent);
+            background: rgba(244, 63, 94, 0.15);
+            padding: 3px 9px;
+            border-radius: 6px;
+            white-space: nowrap;
+            transition: background 0.25s ease, color 0.25s ease;
+        }
+
+        .interactive-card.active .card-tag {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        .card-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                        margin-top 0.3s ease,
+                        opacity 0.3s ease,
+                        transform 0.3s ease;
+            opacity: 0;
+            transform: translateY(-6px);
+            font-size: 13.5px;
+            color: var(--text-muted);
+            line-height: 1.55;
+            padding-left: 26px;
+        }
+
+        .interactive-card.active .card-body {
+            max-height: 180px;
+            margin-top: 10px;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Секретный симулятор телефонов LG KP105 / KP110 (ввод 105 или 110) */
+        .phone-sim-wrapper {
+            display: none;
+            margin-top: 22px;
+            padding: 18px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(244, 63, 94, 0.45);
+            border-radius: 20px;
+            animation: fadeModel 0.35s ease;
+        }
+
+        .phone-sim-wrapper.open {
+            display: block;
+        }
+
+        .sim-top-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .sim-close-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .sim-close-btn:hover {
+            background: var(--primary);
+        }
+
+        /* Кнопка загрузки настоящих MP3 на microSD эмулятора */
+        .sd-upload-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .sd-upload-btn {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border: 1px dashed rgba(244, 63, 94, 0.6);
+            color: #fda4af;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 7px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .sd-upload-btn:hover {
+            background: rgba(165, 0, 52, 0.25);
+            border-color: var(--accent);
+            color: #ffffff;
+        }
+
+        .sd-count-tag {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* Корпус кнопочного телефона LG */
+        .lg-handset {
+            width: 248px;
+            margin: 0 auto;
+            background: linear-gradient(160deg, #27272a, #18181b 60%, #09090b);
+            border: 2px solid #3f3f46;
+            border-radius: 28px 28px 34px 34px;
+            padding: 14px 14px 18px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.75),
+                        inset 0 2px 3px rgba(255, 255, 255, 0.15);
+            position: relative;
+            transition: box-shadow 0.3s ease;
+        }
+
+        /* Свет фонарика сверху телефона */
+        .lg-handset.flashlight-on {
+            box-shadow: 0 -22px 45px rgba(254, 249, 195, 0.85),
+                        0 20px 35px rgba(0, 0, 0, 0.75);
+        }
+
+        .handset-speaker {
+            width: 44px;
+            height: 4px;
+            background: #09090b;
+            border: 1px solid #52525b;
+            border-radius: 4px;
+            margin: 0 auto 6px;
+        }
+
+        .handset-brand {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            color: #d4d4d8;
+            margin-bottom: 8px;
+        }
+
+        /* Экран CSTN 128x128 */
+        .handset-screen {
+            width: 100%;
+            height: 164px;
+            background: linear-gradient(180deg, #1e3a8a, #0f172a);
+            border: 3px solid #09090b;
+            border-radius: 8px;
+            padding: 6px 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            color: #ffffff;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.65);
+        }
+
+        .lg-handset.model-110 .handset-screen {
+            background: linear-gradient(180deg, #4c0519, #1e1b4b);
+        }
+
+        .screen-status {
+            display: flex;
+            justify-content: space-between;
+            font-size: 9.5px;
+            font-weight: 700;
+            color: #bae6fd;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            padding-bottom: 3px;
+        }
+
+        .screen-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 4px 0;
+            font-size: 11.5px;
+        }
+
+        .screen-clock {
+            font-size: 24px;
+            font-weight: 800;
+            text-align: center;
+            letter-spacing: 1px;
+            margin-bottom: 2px;
+        }
+
+        .screen-operator {
+            font-size: 10.5px;
+            text-align: center;
+            color: #93c5fd;
+        }
+
+        .screen-now-playing {
+            font-size: 9.5px;
+            text-align: center;
+            color: #fde047;
+            margin-top: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .screen-dial {
+            font-size: 16px;
+            font-weight: 700;
+            text-align: center;
+            word-break: break-all;
+            color: #fef08a;
+        }
+
+        .screen-menu-list {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .screen-menu-item {
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-size: 10.5px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .screen-menu-item.selected {
+            background: #A50034;
+            color: #ffffff;
+        }
+
+        /* Экран музыкального плеера внутри телефона */
+        .player-ui {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            text-align: center;
+        }
+
+        .player-track-title {
+            font-size: 11px;
+            font-weight: 800;
+            color: #fde047;
+            max-width: 100%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .player-track-sub {
+            font-size: 9.5px;
+            color: #cbd5e1;
+            max-width: 100%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .eq-bars {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 3px;
+            height: 20px;
+            margin: 2px 0;
+        }
+
+        .eq-bar {
+            width: 5px;
+            height: 5px;
+            background: #f43f5e;
+            border-radius: 2px;
+            transition: height 0.15s ease;
+        }
+
+        .eq-bars.playing .eq-bar {
+            animation: eqBounce 0.45s infinite alternate ease-in-out;
+        }
+
+        .eq-bars.playing .eq-bar:nth-child(2) { animation-delay: 0.12s; background: #fb7185; }
+        .eq-bars.playing .eq-bar:nth-child(3) { animation-delay: 0.24s; background: #fde047; }
+        .eq-bars.playing .eq-bar:nth-child(4) { animation-delay: 0.08s; background: #38bdf8; }
+        .eq-bars.playing .eq-bar:nth-child(5) { animation-delay: 0.3s; background: #f43f5e; }
+        .eq-bars.playing .eq-bar:nth-child(6) { animation-delay: 0.18s; background: #fb7185; }
+
+        @keyframes eqBounce {
+            0% { height: 4px; }
+            100% { height: 19px; }
+        }
+
+        .player-progress-wrap {
+            width: 92%;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .player-progress-bar {
+            height: 100%;
+            width: 0%;
+            background: #fde047;
+            transition: width 0.2s linear;
+        }
+
+        .player-time {
+            font-size: 9px;
+            color: #93c5fd;
+        }
+
+        .screen-softkeys {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            font-weight: 700;
+            color: #e2e8f0;
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+            padding-top: 3px;
+        }
+
+        .handset-model-tag {
+            font-size: 9.5px;
+            font-weight: 700;
+            color: #a1a1aa;
+            margin: 6px 0 8px;
+            letter-spacing: 0.8px;
+        }
+
+        /* Блок навигации (софт-клавиши и джойстик) */
+        .nav-cluster {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr 1fr;
+            gap: 6px;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .soft-col {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .p-btn {
+            background: linear-gradient(180deg, #3f3f46, #27272a);
+            border: 1px solid #52525b;
+            color: #f4f4f5;
+            border-radius: 7px;
+            padding: 5px 4px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.08s ease, background 0.15s ease;
+        }
+
+        .p-btn:active {
+            transform: scale(0.93);
+            background: #52525b;
+        }
+
+        .p-btn.call-btn {
+            color: #4ade80;
+        }
+
+        .p-btn.end-btn {
+            color: #f87171;
+        }
+
+        .dpad-box {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+            background: #18181b;
+            padding: 3px;
+            border-radius: 12px;
+            border: 1px solid #52525b;
+        }
+
+        .dpad-btn {
+            background: #27272a;
+            border: none;
+            color: #e4e4e7;
+            font-size: 9px;
+            font-weight: 800;
+            padding: 5px 0;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .dpad-btn.ok {
+            background: #A50034;
+            color: #ffffff;
+        }
+
+        .dpad-btn:active {
+            filter: brightness(1.3);
+        }
+
+        /* Цифровая клавиатура 0-9 */
+        .numpad-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+        }
+
+        .num-btn {
+            background: linear-gradient(180deg, #3f3f46, #27272a);
+            border: 1px solid #52525b;
+            border-radius: 8px;
+            padding: 6px 2px;
+            color: #ffffff;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            line-height: 1.1;
+            user-select: none;
+            transition: transform 0.08s ease, background 0.15s ease;
+        }
+
+        .num-btn:active {
+            transform: scale(0.93);
+            background: #A50034;
+        }
+
+        .num-btn strong {
+            font-size: 13px;
+        }
+
+        .num-btn small {
+            font-size: 8px;
+            color: #a1a1aa;
+            letter-spacing: 0.5px;
+        }
+
+        /* Секретное инженерное меню LG (3845#*#) */
+        .service-menu {
+            display: none;
+            margin-top: 18px;
+            background: #050a07;
+            border: 1px solid #22c55e;
+            border-radius: 12px;
+            padding: 14px 16px;
+            text-align: left;
+            font-family: "Consolas", "Courier New", monospace;
+            color: #4ade80;
+            font-size: 12.5px;
+            line-height: 1.6;
+            animation: fadeModel 0.3s ease;
+        }
+
+        .service-menu.open {
+            display: block;
+        }
+
+        .service-menu-header {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 700;
+            border-bottom: 1px dashed rgba(74, 222, 128, 0.4);
+            padding-bottom: 6px;
+            margin-bottom: 8px;
+        }
+
+        .service-close {
+            cursor: pointer;
+            color: #f87171;
+        }
+
+        /* Секретное страшное меню при вводе 2945 */
+        .scary-menu {
+            display: none;
+            margin-top: 18px;
+            background: #090102;
+            border: 1px solid #dc2626;
+            box-shadow: 0 0 30px rgba(220, 38, 38, 0.4), inset 0 0 20px rgba(153, 27, 27, 0.35);
+            border-radius: 14px;
+            padding: 16px 18px;
+            text-align: left;
+            font-family: "Consolas", "Courier New", monospace;
+            color: #fca5a5;
+            font-size: 12.5px;
+            line-height: 1.65;
+            position: relative;
+            overflow: hidden;
+            animation: scaryAppear 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .scary-menu.open {
+            display: block;
+        }
+
+        @keyframes scaryAppear {
+            0% { opacity: 0; transform: scale(0.94) skewX(-3deg); }
+            50% { opacity: 1; transform: scale(1.02) skewX(2deg); }
+            100% { opacity: 1; transform: scale(1) skewX(0deg); }
+        }
+
+        .scary-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 800;
+            color: #ef4444;
+            letter-spacing: 1px;
+            border-bottom: 1px solid rgba(239, 68, 68, 0.4);
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 8px rgba(239, 68, 68, 0.75);
+        }
+
+        .scary-close {
+            cursor: pointer;
+            background: rgba(127, 29, 29, 0.45);
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            color: #fecaca;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            transition: background 0.2s ease;
+        }
+
+        .scary-close:hover {
+            background: #b91c1c;
+        }
+
+        .scary-line {
+            margin-bottom: 6px;
+        }
+
+        .scary-warning {
+            color: #ef4444;
+            font-weight: 700;
+            margin-top: 8px;
+            animation: pulseWarning 1.4s infinite alternate;
+        }
+
+        @keyframes pulseWarning {
+            from { opacity: 0.65; }
+            to { opacity: 1; text-shadow: 0 0 10px rgba(239, 68, 68, 0.8); }
+        }
+
+        .scary-action-btn {
+            margin-top: 10px;
+            background: rgba(127, 29, 29, 0.5);
+            border: 1px solid #ef4444;
+            color: #fecaca;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 7px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .scary-action-btn:hover {
+            background: #991b1b;
+            box-shadow: 0 0 14px rgba(239, 68, 68, 0.5);
+        }
+
+        /* Блок благодарностей */
+        .thanks-box {
+            margin-top: 22px;
+            background: rgba(165, 0, 52, 0.14);
+            border: 1px solid rgba(244, 63, 94, 0.3);
+            padding: 16px;
+            border-radius: 14px;
+            font-size: 13.5px;
+            color: #f1f5f9;
+            line-height: 1.55;
+            animation: borderGlow 4s ease-in-out infinite alternate;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        @keyframes borderGlow {
+            0% { border-color: rgba(244, 63, 94, 0.2); box-shadow: 0 0 0 rgba(165, 0, 52, 0); }
+            100% { border-color: rgba(244, 63, 94, 0.55); box-shadow: 0 0 20px rgba(165, 0, 52, 0.2); }
+        }
+
+        .footer {
+            margin-top: 20px;
+            font-size: 12px;
+            color: #64748b;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        /* Всплывающее уведомление о найденной пасхалке */
+        .easter-toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(90px);
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid var(--accent);
+            color: #ffffff;
+            padding: 12px 20px;
+            border-radius: 14px;
+            font-size: 13.5px;
+            font-weight: 600;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+            z-index: 100;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            text-align: center;
+            max-width: 90vw;
+        }
+
+        .easter-toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .easter-toast-title {
+            color: var(--accent);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            margin-bottom: 2px;
+        }
+
+        /* Частицы при секретных кликах */
+        .spark {
+            position: fixed;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent);
+            pointer-events: none;
+            z-index: 99;
+            animation: sparkFly 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes sparkFly {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Кастомный курсор -->
+    <div class="custom-cursor-ring" id="cursorRing"></div>
+    <div class="custom-cursor-dot" id="cursorDot"></div>
+
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+    <div class="bg-grid"></div>
+
+    <div class="container" id="mainCard">
+        <div class="top-bar stagger delay-1">
+            <div class="easter-counter" id="easterCounter" onclick="showEasterHint(event)" title="Нажмите для подсказки по секретам">
+                Пасхалки: <span id="foundCount">0</span> / 10
+            </div>
+            <div class="sound-toggle active" id="soundToggle" onclick="toggleSound(event)">
+                Звук кликов: ВКЛ
+            </div>
+        </div>
+
+        <div class="app-icon-wrapper stagger delay-1" id="logoIcon" onclick="handleLogoClick(event)">
+            <div class="app-icon-ring"></div>
+            <div class="app-icon" id="appIconInner">CG</div>
+        </div>
+
+        <div class="badge stagger delay-2" id="sloganBadge" onclick="handleSloganClick(event)">LIFE'S GOOD • FAN EDITION</div>
+        <h1 class="stagger delay-2" id="mainTitle" onclick="handleTitleClick(event)">CooLG</h1>
+        <p class="description stagger delay-3" id="mainDesc">
+            Интерактивная экскурсия по истории бренда LG и его легендарным устройствам. Выбирай разделы, изучай редкие модели и проходи викторину.
+        </p>
+
+        <div class="stagger delay-3">
+            <a href="CooLG.exe" download class="download-btn" id="downloadBtn" onclick="triggerDownload(event)">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Скачать CooLG для Windows (.exe)
+            </a>
+            <div class="download-status" id="downloadStatus">Загрузка CooLG.exe началась...</div>
+        </div>
+
+        <div class="meta-info stagger delay-4">
+            <div class="meta-item" onclick="handleVersionClick(event)">
+                <span id="versionText">v1.0</span>
+                Версия
+            </div>
+            <div class="meta-item" onclick="playClickTone(520)">
+                <span>Windows</span>
+                Платформа
+            </div>
+            <div class="meta-item" onclick="playClickTone(620)">
+                <span>Бесплатно</span>
+                Лицензия
+            </div>
+        </div>
+
+        <!-- Интерактивный мини-музей моделей -->
+        <div class="showcase-box stagger delay-4">
+            <div class="showcase-tabs">
+                <button class="tab-btn active" onclick="selectShowcase('kp105', this, event)">LG KP105</button>
+                <button class="tab-btn" onclick="selectShowcase('kp500', this, event)">LG KP500 Cookie</button>
+                <button class="tab-btn" onclick="selectShowcase('kg800', this, event)">LG KG800 Chocolate</button>
+                <button class="tab-btn" onclick="selectShowcase('wing', this, event)">LG Wing</button>
+            </div>
+            <div class="showcase-display" id="showcaseDisplay">
+                <div class="model-name">LG KP105 (2008) — Легенда надёжности</div>
+                <div class="model-info">Компактный моноблок весом всего 65 грамм с ярким CSTN-экраном, встроенным фонариком и аккумулятором, который держал заряд больше недели.</div>
+            </div>
+        </div>
+
+        <div class="section-title stagger delay-5">Разделы приложения (нажмите, чтобы открыть)</div>
+
+        <div class="cards-list stagger delay-5">
+            <div class="interactive-card active" onclick="toggleCard(this, event)">
+                <div class="card-header">
+                    <div class="card-title-wrap">
+                        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                        <span class="card-title">История серии LG KP</span>
+                    </div>
+                    <span class="card-tag">2007–2009</span>
+                </div>
+                <div class="card-body">
+                    Отдельная экскурсия по народным кнопочным телефонам и первым массовым сенсорным моделям: неубиваемые KP105 и KP110, тонкий KP320 и бестселлер LG KP500 Cookie.
+                </div>
+            </div>
+
+            <div class="interactive-card" onclick="toggleCard(this, event)">
+                <div class="card-header">
+                    <div class="card-title-wrap">
+                        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                        <span class="card-title">История серии LG KG</span>
+                    </div>
+                    <span class="card-tag">2006–2007</span>
+                </div>
+                <div class="card-body">
+                    Эпоха глянцевого дизайна Black Label: культовый слайдер KG800 Chocolate с красными сенсорными кнопками, тонкая раскладушка KG810 и 5-мегапиксельный камерофон KG920.
+                </div>
+            </div>
+
+            <div class="interactive-card" onclick="toggleCard(this, event)">
+                <div class="card-header">
+                    <div class="card-title-wrap">
+                        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                        <span class="card-title">История бренда LG и GoldStar</span>
+                    </div>
+                    <span class="card-tag">С 1947 года</span>
+                </div>
+                <div class="card-body">
+                    Полная хронология развития компании: от основания Lak-Hui и первых корейских радиоприёмников GoldStar до слияния в LG Electronics и эпохи Life's Good.
+                </div>
+            </div>
+
+            <div class="interactive-card" onclick="toggleCard(this, event)">
+                <div class="card-header">
+                    <div class="card-title-wrap">
+                        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                        <span class="card-title">Легендарные смартфоны, OLED и техника</span>
+                    </div>
+                    <span class="card-tag">Инновации</span>
+                </div>
+                <div class="card-body">
+                    Первый ёмкостный экран в LG Prada, флагман G2 с кнопками на крышке, поворотный LG Wing, рулонные и прозрачные OLED-телевизоры, а также умная техника InstaView.
+                </div>
+            </div>
+
+            <div class="interactive-card" onclick="toggleCard(this, event)">
+                <div class="card-header">
+                    <div class="card-title-wrap">
+                        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                        <span class="card-title">Интерактивная викторина</span>
+                    </div>
+                    <span class="card-tag">Тест</span>
+                </div>
+                <div class="card-body">
+                    Проверь свои знания истории бренда и редких моделей телефонов LG в встроенном тесте с подсчётом правильных ответов.
+                </div>
+            </div>
+        </div>
+
+        <!-- Секретный симулятор телефонов LG KP105 и LG KP110 (ввод 105 или 110) -->
+        <div class="phone-sim-wrapper" id="phoneSimWrapper">
+            <div class="sim-top-info">
+                <span id="simHeaderTitle">СЕКРЕТНЫЙ СИМУЛЯТОР: LG KP105</span>
+                <button class="sim-close-btn" onclick="closePhoneSim()">Закрыть телефон</button>
+            </div>
+
+            <!-- Загрузка настоящих MP3 на карту microSD телефона -->
+            <div class="sd-upload-bar">
+                <input type="file" id="mp3FileInput" accept="audio/mp3,audio/mpeg,audio/*" multiple style="display:none" onchange="handleMp3Upload(event)">
+                <button class="sd-upload-btn" onclick="document.getElementById('mp3FileInput').click()">
+                    Загрузить свои MP3 на microSD
+                </button>
+                <span class="sd-count-tag" id="sdCountTag">В памяти: 4 встроенных трека</span>
+            </div>
+
+            <div class="lg-handset" id="lgHandset">
+                <div class="handset-speaker"></div>
+                <div class="handset-brand">LG</div>
+
+                <div class="handset-screen">
+                    <div class="screen-status">
+                        <span>GSM |||||</span>
+                        <span id="simFlashStatus"></span>
+                        <span>BAT [###]</span>
+                    </div>
+                    <div class="screen-content" id="simScreenContent">
+                        <!-- Заполняется скриптом -->
+                    </div>
+                    <div class="screen-softkeys">
+                        <span id="simLeftKey">Меню</span>
+                        <span id="simRightKey">MP3 Плеер</span>
+                    </div>
+                </div>
+
+                <div class="handset-model-tag" id="simModelLabel">KP105</div>
+
+                <div class="nav-cluster">
+                    <div class="soft-col">
+                        <button class="p-btn" onclick="simLeftSoft()">—</button>
+                        <button class="p-btn call-btn" onclick="simCall()">ВЫЗОВ</button>
+                    </div>
+                    <div class="dpad-box">
+                        <div></div>
+                        <button class="dpad-btn" onclick="simNav(-1)">▲</button>
+                        <div></div>
+                        <button class="dpad-btn" onclick="simHoriz(-1)">◄</button>
+                        <button class="dpad-btn ok" onclick="simOk()">OK</button>
+                        <button class="dpad-btn" onclick="simHoriz(1)">►</button>
+                        <div></div>
+                        <button class="dpad-btn" onclick="simNav(1)">▼</button>
+                        <div></div>
+                    </div>
+                    <div class="soft-col">
+                        <button class="p-btn" onclick="simRightSoft()">—</button>
+                        <button class="p-btn end-btn" onclick="simEnd()">СБРОС</button>
+                    </div>
+                </div>
+
+                <div class="numpad-grid">
+                    <button class="num-btn" onclick="simKeyPress('1')"><strong>1</strong><small>.,?!</small></button>
+                    <button class="num-btn" onclick="simKeyPress('2')"><strong>2</strong><small>АБВГ</small></button>
+                    <button class="num-btn" onclick="simKeyPress('3')"><strong>3</strong><small>ДЕЖЗ</small></button>
+                    <button class="num-btn" onclick="simKeyPress('4')"><strong>4</strong><small>ИЙКЛ</small></button>
+                    <button class="num-btn" onclick="simKeyPress('5')"><strong>5</strong><small>МНОП</small></button>
+                    <button class="num-btn" onclick="simKeyPress('6')"><strong>6</strong><small>РСТУ</small></button>
+                    <button class="num-btn" onclick="simKeyPress('7')"><strong>7</strong><small>ФХЦЧ</small></button>
+                    <button class="num-btn" onclick="simKeyPress('8')"><strong>8</strong><small>ШЩЪЫ</small></button>
+                    <button class="num-btn" onclick="simKeyPress('9')"><strong>9</strong><small>ЬЭЮЯ</small></button>
+                    <button class="num-btn" onclick="simKeyPress('*')"><strong>*</strong><small>+</small></button>
+                    <button class="num-btn" onclick="simKeyPress('0')"><strong>0</strong><small>_</small></button>
+                    <button class="num-btn" onclick="simKeyPress('#')"><strong>#</strong><small>РЕЖ</small></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Секретное страшное меню (активируется при вводе 2945) -->
+        <div class="scary-menu" id="scaryMenu">
+            <div class="scary-header">
+                <span>[!] PROTOCOL 2945 // UNKNOWN SIGNAL</span>
+                <button class="scary-close" onclick="closeScaryMenu()">ВЫЙТИ ИЗ ТЕНИ</button>
+            </div>
+            <div class="scary-line">&gt; ОБНАРУЖЕН СБРОС ПАМЯТИ LG-2945...</div>
+            <div class="scary-line">&gt; КАЛИБРОВКА ЭКРАНА: ПОМЕХИ В СЕКТОРЕ 0x00</div>
+            <div class="scary-line">&gt; АРХИВ ЗАБЫТЫХ ПРОТОТИПОВ: ДОСТУП РАЗРЕШЁН</div>
+            <div class="scary-line" id="scaryLog">&gt; Кто-то всё ещё смотрит в выключенный экран...</div>
+            <div class="scary-warning">ВНИМАНИЕ: СИСТЕМА ПЕРЕШЛА В ТЕМНЫЙ РЕЖИМ 2945</div>
+            <button class="scary-action-btn" onclick="triggerScaryPulse()">ПРОВЕРИТЬ СИГНАЛ ИЗ ТЕМНОТЫ</button>
+        </div>
+
+        <!-- Секретное инженерное меню LG (появляется после ввода 3845#*#) -->
+        <div class="service-menu" id="serviceMenu">
+            <div class="service-menu-header">
+                <span>LG HIDDEN SERVICE MENU (3845#*#)</span>
+                <span class="service-close" onclick="closeServiceMenu()">[ЗАКРЫТЬ]</span>
+            </div>
+            <div>DEVICE: CooLG Fan Edition [BUILD 2026.12]</div>
+            <div>KP-SERIES ENGINE: ONLINE • KG-SERIES ENGINE: ONLINE</div>
+            <div>SECRET STATUS: Инженерный режим разблокирован</div>
+        </div>
+
+        <div class="thanks-box stagger delay-6" onclick="handleThanksClick(event)">
+            Спасибо, что вы скачали наше приложение! Оно создано с душой для всех фанатов техники LG и распространяется абсолютно бесплатно. Люблю вас!
+        </div>
+
+        <div class="footer stagger delay-6" onclick="handleFooterClick(event)">
+            CooLG Fan Project • 2026
+        </div>
+    </div>
+
+    <!-- Всплывающее уведомление о найденной пасхалке -->
+    <div class="easter-toast" id="easterToast">
+        <div class="easter-toast-title" id="toastTitle">Секрет найден</div>
+        <div id="toastText">Описание пасхалки</div>
+    </div>
+
+    <script>
+        // --- КАСТОМНЫЙ КУРСОР ---
+        (function initCustomCursor() {
+            const dot = document.getElementById('cursorDot');
+            const ring = document.getElementById('cursorRing');
+            if (!dot || !ring) return;
+
+            const isFinePointer = window.matchMedia('(pointer: fine)').matches;
+            if (!isFinePointer) return;
+
+            document.body.classList.add('custom-cursor-active');
+
+            let mouseX = window.innerWidth / 2;
+            let mouseY = window.innerHeight / 2;
+            let ringX = mouseX;
+            let ringY = mouseY;
+            let isVisible = false;
+
+            const interactiveSelector = 'a, button, .interactive-card, .app-icon-wrapper, .badge, h1, .meta-item, .easter-counter, .sound-toggle, .thanks-box, .footer, .scary-close, .service-close, .p-btn, .dpad-btn, .num-btn';
+
+            document.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+
+                dot.style.left = mouseX + 'px';
+                dot.style.top = mouseY + 'px';
+
+                if (!isVisible) {
+                    isVisible = true;
+                    dot.classList.add('visible');
+                    ring.classList.add('visible');
+                }
+
+                const target = e.target.closest(interactiveSelector);
+                if (target) {
+                    ring.classList.add('hovering');
+                    dot.classList.add('hovering');
+                } else {
+                    ring.classList.remove('hovering');
+                    dot.classList.remove('hovering');
+                }
+            });
+
+            document.addEventListener('mousedown', () => {
+                ring.classList.add('clicking');
+                dot.classList.add('clicking');
+            });
+
+            document.addEventListener('mouseup', () => {
+                ring.classList.remove('clicking');
+                dot.classList.remove('clicking');
+            });
+
+            document.addEventListener('mouseleave', () => {
+                isVisible = false;
+                dot.classList.remove('visible');
+                ring.classList.remove('visible');
+            });
+
+            function animateRing() {
+                ringX += (mouseX - ringX) * 0.22;
+                ringY += (mouseY - ringY) * 0.22;
+                ring.style.left = ringX + 'px';
+                ring.style.top = ringY + 'px';
+                requestAnimationFrame(animateRing);
+            }
+            animateRing();
+        })();
+
+        // --- БАЗА ДАННЫХ МИНИ-МУЗЕЯ ---
+        const SHOWCASE_DATA = {
+            kp105: {
+                name: "LG KP105 (2008) — Легенда надёжности",
+                info: "Компактный моноблок весом всего 65 грамм с ярким CSTN-экраном, встроенным фонариком и аккумулятором, который держал заряд больше недели."
+            },
+            kp500: {
+                name: "LG KP500 Cookie (2008) — Народный сенсорник",
+                info: "Первый по-настоящему массовый телефон с 3-дюймовым сенсорным экраном, встроенным в корпус стилусом, виджетами и играми с акселерометром."
+            },
+            kg800: {
+                name: "LG KG800 Chocolate (2006) — Икона стиля Black Label",
+                info: "Культовый глянцевый слайдер с сенсорными кнопками, которые загорались ярко-красным светом при сдвиге крышки. Обладатель премий за дизайн."
+            },
+            wing: {
+                name: "LG Wing (2020) — Самый смелый смартфон",
+                info: "Уникальный смартфон с поворотным основным экраном на 90 градусов, открывающим второй дисплей для управления камерой в режиме Gimbal."
+            }
+        };
+
+        // --- ЗВУКОВОЙ ДВИЖОК (Web Audio API без внешних файлов) ---
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function getAudioCtx() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playClickTone(freq = 440, duration = 0.07, type = 'sine', vol = 0.08) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                gain.gain.setValueAtTime(vol, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function playScarySound() {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioCtx();
+                const osc1 = ctx.createOscillator();
+                const osc2 = ctx.createOscillator();
+                const gain = ctx.createGain();
+
+                osc1.type = 'sawtooth';
+                osc2.type = 'triangle';
+                osc1.frequency.setValueAtTime(110, ctx.currentTime);
+                osc1.frequency.exponentialRampToValueAtTime(42, ctx.currentTime + 0.9);
+                osc2.frequency.setValueAtTime(116, ctx.currentTime);
+                osc2.frequency.exponentialRampToValueAtTime(38, ctx.currentTime + 0.9);
+
+                gain.gain.setValueAtTime(0.12, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.95);
+
+                osc1.connect(gain);
+                osc2.connect(gain);
+                gain.connect(ctx.destination);
+
+                osc1.start();
+                osc2.start();
+                osc1.stop(ctx.currentTime + 0.95);
+                osc2.stop(ctx.currentTime + 0.95);
+            } catch (e) {}
+        }
+
+        function playMelody(notes) {
+            if (!soundEnabled) return;
+            notes.forEach((n, idx) => {
+                setTimeout(() => playClickTone(n.f, n.d || 0.16), idx * 140);
+            });
+        }
+
+        function toggleSound(event) {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('soundToggle');
+            btn.textContent = soundEnabled ? 'Звук кликов: ВКЛ' : 'Звук кликов: ВЫКЛ';
+            btn.classList.toggle('active', soundEnabled);
+            if (soundEnabled) {
+                playClickTone(660, 0.1);
+            } else {
+                stopSimSong();
+            }
+        }
+
+        // --- СИСТЕМА ПАСХАЛОК (10 штук) ---
+        const foundEggs = new Set();
+        let toastTimer = null;
+
+        function unlockEasterEgg(id, title, text, event = null, silentMelody = false) {
+            const isNew = !foundEggs.has(id);
+            foundEggs.add(id);
+            document.getElementById('foundCount').textContent = foundEggs.size;
+
+            if (event) spawnSparks(event.clientX, event.clientY);
+
+            if (!silentMelody) {
+                playMelody([
+                    { f: 523.25, d: 0.12 },
+                    { f: 659.25, d: 0.12 },
+                    { f: 783.99, d: 0.22 }
+                ]);
+            }
+
+            const toast = document.getElementById('easterToast');
+            document.getElementById('toastTitle').textContent = isNew
+                ? `Пасхалка #${foundEggs.size} из 10 открыта`
+                : 'Секрет уже найден';
+            document.getElementById('toastText').textContent = text;
+
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 4200);
+        }
+
+        function spawnSparks(x, y) {
+            for (let i = 0; i < 14; i++) {
+                const spark = document.createElement('div');
+                spark.className = 'spark';
+                const angle = (Math.PI * 2 * i) / 14;
+                const dist = 45 + Math.random() * 55;
+                spark.style.left = x + 'px';
+                spark.style.top = y + 'px';
+                spark.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+                spark.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+                document.body.appendChild(spark);
+                setTimeout(() => spark.remove(), 800);
+            }
+        }
+
+        // --- МУЗЫКАЛЬНЫЙ ПЛЕЕР (НАСТОЯЩИЕ MP3 + ВСТРОЕННЫЕ МЕЛОДИИ) ---
+        const SIM_SONGS = [
+            {
+                type: "synth",
+                title: "LG Life's Good Theme",
+                sub: "Встроенная полифония LG",
+                tempo: 190,
+                wave: "triangle",
+                notes: [
+                    { f: 523.25, l: 1 }, { f: 659.25, l: 1 }, { f: 783.99, l: 2 },
+                    { f: 659.25, l: 1 }, { f: 783.99, l: 1 }, { f: 1046.50, l: 3 },
+                    { f: 0, l: 1 },
+                    { f: 987.77, l: 1 }, { f: 880.00, l: 1 }, { f: 783.99, l: 2 },
+                    { f: 659.25, l: 1 }, { f: 587.33, l: 1 }, { f: 523.25, l: 3 },
+                    { f: 0, l: 1 }
+                ]
+            },
+            {
+                type: "synth",
+                title: "KP110_Dance_2008.mid",
+                sub: "Встроенный микс 2008",
+                tempo: 150,
+                wave: "square",
+                notes: [
+                    { f: 329.63, l: 1 }, { f: 329.63, l: 1 }, { f: 493.88, l: 1 }, { f: 440.00, l: 1 },
+                    { f: 392.00, l: 2 }, { f: 329.63, l: 1 }, { f: 392.00, l: 1 },
+                    { f: 440.00, l: 1 }, { f: 440.00, l: 1 }, { f: 587.33, l: 1 }, { f: 523.25, l: 1 },
+                    { f: 493.88, l: 2 }, { f: 392.00, l: 1 }, { f: 493.88, l: 1 },
+                    { f: 523.25, l: 1 }, { f: 493.88, l: 1 }, { f: 440.00, l: 1 }, { f: 392.00, l: 1 },
+                    { f: 329.63, l: 3 }, { f: 0, l: 1 }
+                ]
+            },
+            {
+                type: "synth",
+                title: "Chocolate_Night.mid",
+                sub: "Полифония Black Label",
+                tempo: 210,
+                wave: "sine",
+                notes: [
+                    { f: 440.00, l: 1 }, { f: 523.25, l: 1 }, { f: 659.25, l: 2 },
+                    { f: 587.33, l: 1 }, { f: 523.25, l: 1 }, { f: 493.88, l: 2 },
+                    { f: 392.00, l: 1 }, { f: 493.88, l: 1 }, { f: 587.33, l: 2 },
+                    { f: 523.25, l: 1 }, { f: 493.88, l: 1 }, { f: 440.00, l: 3 },
+                    { f: 0, l: 1 }
+                ]
+            },
+            {
+                type: "synth",
+                title: "Korobeiniki_8bit.mid",
+                sub: "Классическая игра 2008",
+                tempo: 155,
+                wave: "square",
+                notes: [
+                    { f: 659.25, l: 2 }, { f: 493.88, l: 1 }, { f: 523.25, l: 1 },
+                    { f: 587.33, l: 2 }, { f: 523.25, l: 1 }, { f: 493.88, l: 1 },
+                    { f: 440.00, l: 2 }, { f: 440.00, l: 1 }, { f: 523.25, l: 1 },
+                    { f: 659.25, l: 2 }, { f: 587.33, l: 1 }, { f: 523.25, l: 1 },
+                    { f: 493.88, l: 3 }, { f: 523.25, l: 1 },
+                    { f: 587.33, l: 2 }, { f: 659.25, l: 2 },
+                    { f: 523.25, l: 2 }, { f: 440.00, l: 2 },
+                    { f: 440.00, l: 3 }, { f: 0, l: 1 }
+                ]
+            }
+        ];
+
+        const realAudioPlayer = new Audio();
+        let songTimer = null;
+        let songNoteIndex = 0;
+
+        function formatTime(sec) {
+            if (!isFinite(sec) || sec < 0) return "0:00";
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${m}:${s < 10 ? '0' : ''}${s}`;
+        }
+
+        realAudioPlayer.addEventListener('timeupdate', () => {
+            const bar = document.getElementById('simProgressBar');
+            const timeEl = document.getElementById('simPlayerTime');
+            if (bar && realAudioPlayer.duration) {
+                const pct = Math.min(100, (realAudioPlayer.currentTime / realAudioPlayer.duration) * 100);
+                bar.style.width = pct + '%';
+            }
+            if (timeEl && realAudioPlayer.duration) {
+                timeEl.textContent = `${formatTime(realAudioPlayer.currentTime)} / ${formatTime(realAudioPlayer.duration)}`;
+            }
+        });
+
+        realAudioPlayer.addEventListener('ended', () => {
+            startSimSong(simState.songIdx + 1);
+        });
+
+        function handleMp3Upload(event) {
+            const files = Array.from(event.target.files || []);
+            if (!files.length) return;
+
+            let firstAddedIndex = -1;
+            files.forEach((file) => {
+                const url = URL.createObjectURL(file);
+                const cleanName = file.name.replace(/\.[^/.]+$/, "");
+                const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
+                SIM_SONGS.push({
+                    type: "mp3",
+                    url: url,
+                    title: cleanName,
+                    sub: `MP3 • ${sizeMb} МБ (microSD)`
+                });
+                if (firstAddedIndex === -1) {
+                    firstAddedIndex = SIM_SONGS.length - 1;
+                }
+            });
+
+            document.getElementById('sdCountTag').textContent = `В памяти: ${SIM_SONGS.length} треков (microSD)`;
+            simState.screen = 'player';
+            startSimSong(firstAddedIndex);
+
+            unlockEasterEgg(
+                'real_mp3_sd',
+                'Настоящий MP3-плеер KP110',
+                `Загружено ${files.length} MP3-трек(ов) на виртуальную карту microSD! Играет настоящий звук.`
+            );
+            event.target.value = '';
+        }
+
+        function startSimSong(songIdx) {
+            stopSimSong(false);
+            if (!soundEnabled) {
+                soundEnabled = true;
+                const btn = document.getElementById('soundToggle');
+                btn.textContent = 'Звук кликов: ВКЛ';
+                btn.classList.add('active');
+            }
+            simState.songIdx = (songIdx + SIM_SONGS.length) % SIM_SONGS.length;
+            simState.isPlaying = true;
+            const song = SIM_SONGS[simState.songIdx];
+
+            if (song.type === 'mp3') {
+                realAudioPlayer.src = song.url;
+                realAudioPlayer.play().catch(() => {});
+                renderPhoneScreen();
+            } else {
+                songNoteIndex = 0;
+                renderPhoneScreen();
+                scheduleNextNote();
+            }
+        }
+
+        function scheduleNextNote() {
+            if (!simState.isPlaying) return;
+            const song = SIM_SONGS[simState.songIdx];
+            if (song.type !== 'synth') return;
+
+            const note = song.notes[songNoteIndex];
+            const stepMs = song.tempo * note.l;
+
+            if (note.f > 0) {
+                playClickTone(note.f, (stepMs / 1000) * 0.88, song.wave, 0.065);
+            }
+
+            songNoteIndex = (songNoteIndex + 1) % song.notes.length;
+
+            const bar = document.getElementById('simProgressBar');
+            if (bar) {
+                const pct = Math.round((songNoteIndex / song.notes.length) * 100);
+                bar.style.width = pct + '%';
+            }
+
+            songTimer = setTimeout(scheduleNextNote, stepMs);
+        }
+
+        function stopSimSong(updateUI = true) {
+            simState.isPlaying = false;
+            realAudioPlayer.pause();
+            if (songTimer) {
+                clearTimeout(songTimer);
+                songTimer = null;
+            }
+            if (updateUI) renderPhoneScreen();
+        }
+
+        function toggleSimSong() {
+            const song = SIM_SONGS[simState.songIdx];
+            if (simState.isPlaying) {
+                stopSimSong(true);
+            } else if (song.type === 'mp3' && realAudioPlayer.src) {
+                simState.isPlaying = true;
+                realAudioPlayer.play().catch(() => {});
+                renderPhoneScreen();
+            } else {
+                startSimSong(simState.songIdx);
+            }
+        }
+
+        // --- СИМУЛЯТОР ТЕЛЕФОНОВ LG KP105 И LG KP110 ---
+        const simState = {
+            model: '105',
+            screen: 'home',
+            dialed: '',
+            menuIdx: 0,
+            songIdx: 0,
+            isPlaying: false,
+            flashlight: false,
+            infoTitle: '',
+            infoBody: ''
+        };
+
+        const SIM_MENUS = {
+            '105': [
+                { title: 'MP3 / Мелодии', action: 'player' },
+                { title: 'Фонарик (Вкл/Выкл)', action: 'flashlight' },
+                { title: 'FM-Радио 102.4', action: 'radio' },
+                { title: 'О телефоне KP105', action: 'about105' }
+            ],
+            '110': [
+                { title: 'MP3-Плеер (microSD)', action: 'player' },
+                { title: 'Фонарик (Вкл/Выкл)', action: 'flashlight' },
+                { title: 'FM-Радио Стерео', action: 'radio' },
+                { title: 'О телефоне KP110', action: 'about110' }
+            ]
+        };
+
+        function openPhoneSim(model) {
+            stopSimSong(false);
+            simState.model = model;
+            simState.screen = 'home';
+            simState.dialed = '';
+            simState.menuIdx = 0;
+            const customMp3Idx = SIM_SONGS.findIndex(s => s.type === 'mp3');
+            simState.songIdx = customMp3Idx !== -1 ? customMp3Idx : (model === '110' ? 1 : 0);
+            simState.flashlight = false;
+
+            const wrapper = document.getElementById('phoneSimWrapper');
+            const handset = document.getElementById('lgHandset');
+            handset.classList.remove('flashlight-on', 'model-105', 'model-110');
+            handset.classList.add('model-' + model);
+
+            document.getElementById('simHeaderTitle').textContent = `СЕКРЕТНЫЙ СИМУЛЯТОР: LG KP${model}`;
+            document.getElementById('simModelLabel').textContent = `KP${model}`;
+            wrapper.classList.add('open');
+
+            renderPhoneScreen();
+            wrapper.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            unlockEasterEgg(
+                'sim_' + model,
+                `Симулятор LG KP${model}`,
+                model === '110'
+                    ? 'Вы ввели 110! Запущен симулятор LG KP110 с настоящим MP3-плеером и microSD.'
+                    : 'Вы ввели 105! Запущен симулятор LG KP105. Можно загрузить свои MP3 сверху!'
+            );
+        }
+
+        function closePhoneSim() {
+            stopSimSong(false);
+            simState.flashlight = false;
+            document.getElementById('lgHandset').classList.remove('flashlight-on');
+            document.getElementById('phoneSimWrapper').classList.remove('open');
+            playClickTone(400, 0.08);
+        }
+
+        function renderPhoneScreen() {
+            const content = document.getElementById('simScreenContent');
+            const leftKey = document.getElementById('simLeftKey');
+            const rightKey = document.getElementById('simRightKey');
+            const flashStatus = document.getElementById('simFlashStatus');
+
+            const statusTags = [];
+            if (simState.flashlight) statusTags.push('[СВЕТ]');
+            if (simState.isPlaying) statusTags.push('[MP3]');
+            flashStatus.textContent = statusTags.join(' ');
+
+            if (simState.screen === 'home') {
+                leftKey.textContent = 'Меню';
+                rightKey.textContent = simState.isPlaying ? 'Стоп ♪' : 'MP3 Плеер';
+                const song = SIM_SONGS[simState.songIdx];
+                content.innerHTML = `
+                    <div class="screen-clock">19:43</div>
+                    <div class="screen-operator">LG KP${simState.model} • Life's Good</div>
+                    ${simState.isPlaying ? `<div class="screen-now-playing">♪ ${song.title}</div>` : ''}
+                `;
+            } else if (simState.screen === 'dial') {
+                leftKey.textContent = 'Вызов';
+                rightKey.textContent = 'Стереть';
+                content.innerHTML = `
+                    <div style="font-size:10px; color:#93c5fd; text-align:center;">Набор номера:</div>
+                    <div class="screen-dial">${simState.dialed}</div>
+                `;
+            } else if (simState.screen === 'menu') {
+                leftKey.textContent = 'Выбор';
+                rightKey.textContent = 'Назад';
+                const items = SIM_MENUS[simState.model];
+                content.innerHTML = `<div class="screen-menu-list">` +
+                    items.map((item, idx) =>
+                        `<div class="screen-menu-item ${idx === simState.menuIdx ? 'selected' : ''}">${idx + 1}. ${item.title}</div>`
+                    ).join('') +
+                    `</div>`;
+            } else if (simState.screen === 'player') {
+                const song = SIM_SONGS[simState.songIdx];
+                leftKey.textContent = simState.isPlaying ? 'Пауза' : 'Играть';
+                rightKey.textContent = 'Назад';
+                const timeText = song.type === 'mp3'
+                    ? `${formatTime(realAudioPlayer.currentTime)} / ${formatTime(realAudioPlayer.duration)}`
+                    : '◄ ► Трек • OK Пауза';
+                content.innerHTML = `
+                    <div class="player-ui">
+                        <div class="player-track-title">${simState.songIdx + 1}/${SIM_SONGS.length}: ${song.title}</div>
+                        <div class="player-track-sub">${song.sub}</div>
+                        <div class="eq-bars ${simState.isPlaying ? 'playing' : ''}">
+                            <div class="eq-bar"></div>
+                            <div class="eq-bar"></div>
+                            <div class="eq-bar"></div>
+                            <div class="eq-bar"></div>
+                            <div class="eq-bar"></div>
+                            <div class="eq-bar"></div>
+                        </div>
+                        <div class="player-progress-wrap">
+                            <div class="player-progress-bar" id="simProgressBar"></div>
+                        </div>
+                        <div class="player-time" id="simPlayerTime">${timeText}</div>
+                    </div>
+                `;
+            } else if (simState.screen === 'info') {
+                leftKey.textContent = 'OK';
+                rightKey.textContent = 'Назад';
+                content.innerHTML = `
+                    <div style="font-weight:700; color:#fda4af; margin-bottom:3px;">${simState.infoTitle}</div>
+                    <div style="font-size:10.5px; line-height:1.35; color:#e2e8f0;">${simState.infoBody}</div>
+                `;
+            }
+        }
+
+        function simKeyPress(key) {
+            playClickTone(520 + (key.charCodeAt(0) % 10) * 35, 0.06);
+            if (simState.screen === 'player') {
+                const num = parseInt(key, 10);
+                if (num >= 1 && num <= SIM_SONGS.length) {
+                    startSimSong(num - 1);
+                }
+                return;
+            }
+            if (simState.screen === 'home' || simState.screen === 'dial') {
+                if (simState.dialed.length < 14) {
+                    simState.dialed += key;
+                    simState.screen = 'dial';
+                    renderPhoneScreen();
+                }
+            }
+        }
+
+        function simLeftSoft() {
+            if (simState.screen === 'home') {
+                playClickTone(600, 0.07);
+                simState.screen = 'menu';
+                simState.menuIdx = 0;
+                renderPhoneScreen();
+            } else if (simState.screen === 'menu') {
+                simOk();
+            } else if (simState.screen === 'player') {
+                toggleSimSong();
+            } else if (simState.screen === 'dial') {
+                simCall();
+            } else if (simState.screen === 'info') {
+                playClickTone(600, 0.07);
+                simState.screen = 'menu';
+                renderPhoneScreen();
+            }
+        }
+
+        function simRightSoft() {
+            playClickTone(460, 0.07);
+            if (simState.screen === 'home') {
+                if (simState.isPlaying) {
+                    stopSimSong(true);
+                } else {
+                    simState.screen = 'player';
+                    startSimSong(simState.songIdx);
+                }
+            } else if (simState.screen === 'dial') {
+                simState.dialed = simState.dialed.slice(0, -1);
+                if (!simState.dialed) simState.screen = 'home';
+                renderPhoneScreen();
+            } else if (simState.screen === 'menu' || simState.screen === 'player') {
+                simState.screen = 'home';
+                renderPhoneScreen();
+            } else if (simState.screen === 'info') {
+                simState.screen = 'menu';
+                renderPhoneScreen();
+            }
+        }
+
+        function simNav(dir) {
+            if (simState.screen === 'menu') {
+                playClickTone(540, 0.05);
+                const len = SIM_MENUS[simState.model].length;
+                simState.menuIdx = (simState.menuIdx + dir + len) % len;
+                renderPhoneScreen();
+            } else if (simState.screen === 'player') {
+                startSimSong(simState.songIdx + dir);
+            } else if (simState.screen === 'home') {
+                playClickTone(540, 0.05);
+                simState.screen = 'menu';
+                renderPhoneScreen();
+            }
+        }
+
+        function simHoriz(dir) {
+            if (simState.screen === 'player') {
+                startSimSong(simState.songIdx + dir);
+            } else {
+                simNav(dir);
+            }
+        }
+
+        function simOk() {
+            if (simState.screen === 'home') {
+                playClickTone(680, 0.08);
+                simState.screen = 'menu';
+                renderPhoneScreen();
+                return;
+            }
+            if (simState.screen === 'player') {
+                toggleSimSong();
+                return;
+            }
+            if (simState.screen === 'info') {
+                playClickTone(680, 0.08);
+                simState.screen = 'menu';
+                renderPhoneScreen();
+                return;
+            }
+            if (simState.screen === 'menu') {
+                const selected = SIM_MENUS[simState.model][simState.menuIdx];
+                if (selected.action === 'player') {
+                    simState.screen = 'player';
+                    startSimSong(simState.songIdx);
+                } else if (selected.action === 'flashlight') {
+                    playClickTone(680, 0.08);
+                    toggleSimFlashlight();
+                } else if (selected.action === 'radio') {
+                    simState.screen = 'player';
+                    startSimSong(1);
+                } else if (selected.action === 'about105') {
+                    playClickTone(680, 0.08);
+                    simState.infoTitle = 'LG KP105 (2008)';
+                    simState.infoBody = 'Экран CSTN 65 тыс. цветов, вес 65 г, MP3/мелодии и фонарик.';
+                    simState.screen = 'info';
+                    renderPhoneScreen();
+                } else if (selected.action === 'about110') {
+                    playClickTone(680, 0.08);
+                    simState.infoTitle = 'LG KP110 (2008)';
+                    simState.infoBody = 'Улучшенный KP105: полноценный MP3-плеер и слот для карт microSD.';
+                    simState.screen = 'info';
+                    renderPhoneScreen();
+                }
+            }
+        }
+
+        function toggleSimFlashlight() {
+            simState.flashlight = !simState.flashlight;
+            document.getElementById('lgHandset').classList.toggle('flashlight-on', simState.flashlight);
+            renderPhoneScreen();
+        }
+
+        function simCall() {
+            if (!simState.dialed) return;
+            stopSimSong(false);
+            playMelody([{ f: 440, d: 0.15 }, { f: 440, d: 0.15 }]);
+            simState.infoTitle = 'Вызов: ' + simState.dialed;
+            simState.infoBody = 'Соединение с архивом CooLG установлено...';
+            simState.screen = 'info';
+            simState.dialed = '';
+            renderPhoneScreen();
+        }
+
+        function simEnd() {
+            stopSimSong(false);
+            playClickTone(360, 0.08);
+            simState.dialed = '';
+            simState.screen = 'home';
+            renderPhoneScreen();
+        }
+
+        // Пасхалка 1: 5 кликов по иконке CG -> превращение в GS (GoldStar 1958) и ретро-тема
+        let logoClicks = 0;
+        function handleLogoClick(event) {
+            logoClicks++;
+            playClickTone(350 + logoClicks * 60);
+            const icon = document.getElementById('appIconInner');
+            icon.classList.remove('spin-easter');
+            void icon.offsetWidth;
+            icon.classList.add('spin-easter');
+
+            if (logoClicks >= 5) {
+                logoClicks = 0;
+                document.body.classList.remove('cursed-mode');
+                const isRetro = document.body.classList.toggle('goldstar-mode');
+                icon.textContent = isRetro ? 'GS' : 'CG';
+                unlockEasterEgg(
+                    'goldstar',
+                    'Машина времени 1958',
+                    isRetro
+                        ? 'Включена ретро-тема GoldStar 1958 (так называлась LG до 1995 года)!'
+                        : 'Возвращена современная тема LG Red.',
+                    event
+                );
+            }
+        }
+
+        // Пасхалки на клавиатуре
+        let keyBuffer = '';
+        document.addEventListener('keydown', (e) => {
+            keyBuffer += e.key.toUpperCase();
+            if (keyBuffer.length > 15) keyBuffer = keyBuffer.slice(-15);
+
+            if (keyBuffer.endsWith('105')) {
+                keyBuffer = '';
+                openPhoneSim('105');
+            }
+
+            if (keyBuffer.endsWith('110')) {
+                keyBuffer = '';
+                openPhoneSim('110');
+            }
+
+            if (keyBuffer.endsWith('2945')) {
+                keyBuffer = '';
+                openScaryMenu();
+            }
+
+            if (keyBuffer.includes('3845')) {
+                keyBuffer = '';
+                document.body.classList.add('hidden-menu-mode');
+                document.getElementById('serviceMenu').classList.add('open');
+                unlockEasterEgg(
+                    'service_code',
+                    'Инженерный код LG',
+                    'Введён сервисный код телефонов LG (3845#*#)! Открыто скрытое меню.'
+                );
+            }
+
+            if (keyBuffer.includes('COOLG')) {
+                keyBuffer = '';
+                unlockEasterEgg(
+                    'word_coolg',
+                    'Кодовое слово',
+                    'Вы ввели CooLG с клавиатуры! Настоящий фанат серии KP и KG.'
+                );
+            }
+        });
+
+        // Функции секретного страшного меню 2945
+        function openScaryMenu() {
+            stopSimSong(false);
+            document.body.classList.remove('goldstar-mode');
+            document.body.classList.add('cursed-mode');
+            document.getElementById('appIconInner').textContent = '2945';
+            document.getElementById('mainTitle').textContent = 'CooLG // 2945';
+            document.getElementById('scaryMenu').classList.add('open');
+            playScarySound();
+
+            unlockEasterEgg(
+                'scary_2945',
+                'Протокол 2945',
+                'Вы ввели 2945! Активировано секретное страшное меню CooLG.',
+                null,
+                true
+            );
+        }
+
+        function closeScaryMenu() {
+            document.body.classList.remove('cursed-mode');
+            document.getElementById('scaryMenu').classList.remove('open');
+            document.getElementById('appIconInner').textContent = 'CG';
+            document.getElementById('mainTitle').textContent = 'CooLG';
+            playClickTone(520, 0.12);
+        }
+
+        const scaryMessages = [
+            '> Сигнал 2945 зафиксирован: кто-то нажал клавишу в 03:33...',
+            '> В памяти старого LG KP105 найдено неотправленное сообщение...',
+            '> Ошибка матрицы OLED: отражение в экране двигается само по себе...',
+            '> Не выключай свет, пока работает протокол 2945...'
+        ];
+        let scaryMsgIdx = 0;
+
+        function triggerScaryPulse() {
+            playScarySound();
+            const logEl = document.getElementById('scaryLog');
+            logEl.textContent = scaryMessages[scaryMsgIdx];
+            scaryMsgIdx = (scaryMsgIdx + 1) % scaryMessages.length;
+        }
+
+        function closeServiceMenu() {
+            document.body.classList.remove('hidden-menu-mode');
+            document.getElementById('serviceMenu').classList.remove('open');
+        }
+
+        // Пасхалка: Клик по бейджу LIFE'S GOOD (смена слоганов)
+        const slogans = [
+            "LIFE'S GOOD • FAN EDITION",
+            "GOLDSTAR • С 1958 ГОДА",
+            "KP105 • НЕУБИВАЕМАЯ КЛАССИКА",
+            "BLACK LABEL • CHOCOLATE KG800"
+        ];
+        let sloganIndex = 0;
+        function handleSloganClick(event) {
+            sloganIndex = (sloganIndex + 1) % slogans.length;
+            document.getElementById('sloganBadge').textContent = slogans[sloganIndex];
+            playClickTone(580);
+            if (sloganIndex === slogans.length - 1) {
+                unlockEasterEgg(
+                    'slogans',
+                    'Архив слоганов',
+                    'Вы пролистали все секретные статусы эпох GoldStar и LG!',
+                    event
+                );
+            }
+        }
+
+        // Пасхалка: Тройной клик по номеру версии v1.0
+        let verClicks = 0;
+        function handleVersionClick(event) {
+            verClicks++;
+            playClickTone(490);
+            if (verClicks >= 3) {
+                verClicks = 0;
+                document.getElementById('versionText').textContent = 'v1.0 PRO';
+                unlockEasterEgg(
+                    'version_pro',
+                    'Сборка разработчика',
+                    'Активирована отметка CooLG v1.0 Fan Collector Edition!',
+                    event
+                );
+            }
+        }
+
+        // Пасхалка: Клик по блоку благодарностей (салют частиц)
+        let thanksClicks = 0;
+        function handleThanksClick(event) {
+            thanksClicks++;
+            playClickTone(650);
+            spawnSparks(event.clientX, event.clientY);
+            if (thanksClicks >= 3) {
+                thanksClicks = 0;
+                unlockEasterEgg(
+                    'thanks_love',
+                    'От автора CooLG',
+                    'Спасибо за поддержку проекта! Приятного путешествия по истории LG.',
+                    event
+                );
+            }
+        }
+
+        function handleTitleClick(event) {
+            playMelody([
+                { f: 440, d: 0.1 },
+                { f: 554.37, d: 0.1 },
+                { f: 659.25, d: 0.18 }
+            ]);
+            spawnSparks(event.clientX, event.clientY);
+        }
+
+        function handleFooterClick(event) {
+            unlockEasterEgg(
+                'footer_secret',
+                'Тайник в подвале',
+                'Вы нашли пасхалку в самом низу страницы! Попробуйте также ввести 105, 110 или 2945 на клавиатуре.',
+                event
+            );
+        }
+
+        // Подсказка при нажатии на счётчик пасхалок
+        function showEasterHint(event) {
+            const hints = [
+                'Подсказка: введите 110 на клавиатуре и нажмите «Загрузить свои MP3 на microSD»!',
+                'Подсказка: введите на клавиатуре 105 или 110, чтобы открыть симулятор телефона.',
+                'Подсказка: введите цифры 2945 на клавиатуре, чтобы открыть страшное меню.',
+                'Подсказка: попробуйте нажать 5 раз на иконку CG вверху или набрать 3845#*#.',
+                'Подсказка: понажимайте на надпись LIFE\'S GOOD, версию v1.0 или блок благодарностей.'
+            ];
+            const randomHint = hints[Math.floor(Math.random() * hints.length)];
+            const toast = document.getElementById('easterToast');
+            document.getElementById('toastTitle').textContent = `Найдено ${foundEggs.size} из 10`;
+            document.getElementById('toastText').textContent = randomHint;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 4000);
+        }
+
+        // --- МИНИ-МУЗЕЙ МОДЕЛЕЙ ---
+        function selectShowcase(modelKey, btn, event) {
+            playClickTone(520);
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            const display = document.getElementById('showcaseDisplay');
+            const data = SHOWCASE_DATA[modelKey];
+            display.innerHTML = `
+                <div class="model-name">${data.name}</div>
+                <div class="model-info">${data.info}</div>
+            `;
+            display.style.animation = 'none';
+            void display.offsetWidth;
+            display.style.animation = 'fadeModel 0.3s ease';
+        }
+
+        // --- БЛИК И СВЕТОВОЕ КОЛЬЦО ОТ КУРСОРА ---
+        function createClickEffects(element, event, withFlash = false) {
+            const rect = element.getBoundingClientRect();
+            const clickX = event.clientX - rect.left;
+            const clickY = event.clientY - rect.top;
+            const size = Math.max(rect.width, rect.height);
+
+            const glint = document.createElement('span');
+            glint.style.width = glint.style.height = size + 'px';
+            glint.style.left = clickX + 'px';
+            glint.style.top = clickY + 'px';
+            glint.classList.add('cursor-glint');
+            element.appendChild(glint);
+            setTimeout(() => glint.remove(), 650);
+
+            const ring = document.createElement('span');
+            ring.style.width = ring.style.height = (size * 0.7) + 'px';
+            ring.style.left = clickX + 'px';
+            ring.style.top = clickY + 'px';
+            ring.classList.add('cursor-ring');
+            element.appendChild(ring);
+            setTimeout(() => ring.remove(), 600);
+
+            if (withFlash) {
+                element.classList.remove('btn-flash');
+                void element.offsetWidth;
+                element.classList.add('btn-flash');
+            }
+        }
+
+        // Раскрытие и сворачивание карточек
+        function toggleCard(selectedCard, event) {
+            playClickTone(420);
+            createClickEffects(selectedCard, event, false);
+            const cards = document.querySelectorAll('.interactive-card');
+            const isAlreadyActive = selectedCard.classList.contains('active');
+
+            cards.forEach(card => card.classList.remove('active'));
+
+            if (!isAlreadyActive) {
+                selectedCard.classList.add('active');
+            }
+        }
+
+        // Анимация и блик от курсора при нажатии на кнопку скачивания
+        function triggerDownload(event) {
+            playMelody([{ f: 523.25, d: 0.1 }, { f: 783.99, d: 0.18 }]);
+            const btn = document.getElementById('downloadBtn');
+            const status = document.getElementById('downloadStatus');
+            createClickEffects(btn, event, true);
+            status.classList.add('visible');
+            setTimeout(() => {
+                status.classList.remove('visible');
+            }, 4000);
+        }
+
+        // Лёгкий 3D-наклон главного окна за курсором на ПК
+        const mainCard = document.getElementById('mainCard');
+        document.addEventListener('mousemove', (e) => {
+            if (window.innerWidth < 768) return;
+            const xAxis = (window.innerWidth / 2 - e.pageX) / 65;
+            const yAxis = (window.innerHeight / 2 - e.pageY) / 65;
+            mainCard.style.transform = `rotateY(${-xAxis}deg) rotateX(${yAxis}deg)`;
+        });
+
+        document.addEventListener('mouseleave', () => {
+            mainCard.style.transform = 'rotateY(0deg) rotateX(0deg)';
+        });
+    </script>
+
+</body>
+</html>
+
+
