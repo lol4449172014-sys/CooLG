@@ -1,4 +1,4 @@
-
+# CooLG — Страница скачивания с GitHub Releases
 
 <!DOCTYPE html>
 <html lang="ru">
@@ -1515,7 +1515,7 @@
         </p>
 
         <div class="stagger delay-3">
-            <a href="CooLG.exe" download class="download-btn" id="downloadBtn" onclick="triggerDownload(event)">
+            <a href="https://github.com/lol4449172014-sys/CooLG/releases/download/coolg/CooLG.exe" download class="download-btn" id="downloadBtn" onclick="triggerDownload(event)">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                     <polyline points="7 10 12 15 17 10"></polyline>
@@ -1641,7 +1641,7 @@
                 <button class="sim-close-btn" onclick="closePhoneSim()">Закрыть телефон</button>
             </div>
 
-            <!-- Загрузка настоящих MP3 на карту microSD телефона -->
+            <!-- Загрузка настоящих MP3 на microSD эмулятора -->
             <div class="sd-upload-bar">
                 <input type="file" id="mp3FileInput" accept="audio/mp3,audio/mpeg,audio/*" multiple style="display:none" onchange="handleMp3Upload(event)">
                 <button class="sd-upload-btn" onclick="document.getElementById('mp3FileInput').click()">
@@ -2239,7 +2239,7 @@
                 rightKey.textContent = simState.isPlaying ? 'Стоп ♪' : 'MP3 Плеер';
                 const song = SIM_SONGS[simState.songIdx];
                 content.innerHTML = `
-                    <div class="screen-clock">19:43</div>
+                    <div class="screen-clock">20:02</div>
                     <div class="screen-operator">LG KP${simState.model} • Life's Good</div>
                     ${simState.isPlaying ? `<div class="screen-now-playing">♪ ${song.title}</div>` : ''}
                 `;
@@ -2492,7 +2492,7 @@
                 openScaryMenu();
             }
 
-            if (keyBuffer.includes('3845')) {
+            if (keyBuffer.includes('3845#*#')) {
                 keyBuffer = '';
                 document.body.classList.add('hidden-menu-mode');
                 document.getElementById('serviceMenu').classList.add('open');
